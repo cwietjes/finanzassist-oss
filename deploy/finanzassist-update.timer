@@ -1,0 +1,12 @@
+[Unit]
+Description=FinanzAssist nachts automatisch aktualisieren
+
+[Timer]
+# Uhrzeit nach Bedarf anpassen (z. B. nach dem eigenen Backup-Lauf)
+OnCalendar=*-*-* 03:40:00
+RandomizedDelaySec=10min
+# Verpasste Läufe (Server war aus) nach dem Start nachholen
+Persistent=true
+
+[Install]
+WantedBy=timers.target

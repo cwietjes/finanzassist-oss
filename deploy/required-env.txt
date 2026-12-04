@@ -1,0 +1,8 @@
+# Pflicht-Einstellungen für den Server-Betrieb (Installationsordner, z. B. /opt/finanzassist).
+# Format: NAME DATEI  – fehlt eine, bricht update.sh das Update ab
+# und die laufende Version bleibt unverändert.
+AUTH_SECRET app.env
+GOOGLE_CLIENT_ID app.env
+GOOGLE_CLIENT_SECRET app.env
+API_SECRET .env
+OLLAMA_BASE_URL .env

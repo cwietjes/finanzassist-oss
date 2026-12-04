@@ -1,0 +1,14 @@
+[Unit]
+Description=FinanzAssist: neuen Stand von GitHub holen und neu starten
+Documentation=file:///opt/finanzassist/app/deploy/README.md
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+User=finanz
+WorkingDirectory=/opt/finanzassist/app
+ExecStart=/opt/finanzassist/app/deploy/update.sh
+# Image-Build kann dauern
+TimeoutStartSec=1800
+Nice=10

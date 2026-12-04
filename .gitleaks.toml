@@ -1,0 +1,13 @@
+# Gitleaks-Konfiguration: Standardregeln + enge Ausnahmen für erfundene Platzhalter.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Erfundene Test-Fixtures und CI-Platzhalter"
+paths = [
+  '''^tests/.*\.test\.ts$''',
+]
+regexes = [
+  '''ci-only-[a-z-]*-?0{6,}''',
+  '''build-only-dummy''',
+]

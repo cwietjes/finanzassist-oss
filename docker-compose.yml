@@ -1,0 +1,50 @@
+# Self-Hosting: FinanzAssist + lokale KI (Ollama).
+#   cp .env.example .env     (AUTH_SECRET usw. eintragen)
+#   docker compose up -d --build
+#   docker compose exec ollama ollama pull qwen3.5:4b     (Modell einmalig laden)
+#   docker compose --profile tools run --rm migrate       (Datenbank anlegen/aktualisieren)
+# Erreichbar nur lokal unter http://127.0.0.1:3000 – für Zugriff von außen
+# einen Reverse-Proxy oder Tailscale davorschalten, nicht den Port öffnen.
+services:
+  finanzassist:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: finanzassist:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      AUTH_TRUST_HOST: "true"
+    depends_on:
+      - ollama
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - db:/app/prisma          # SQLite-Datenbank (prisma/dev.db)
+      - uploads:/app/public/uploads   # Belegfotos
+
+  ollama:
+    image: ollama/ollama
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama    # heruntergeladene Modelle
+    # Optional mit NVIDIA-GPU: Abschnitt "deploy" aus der Ollama-Doku ergänzen.
+
+  # Einmalig und nach jedem Update ausführen: wendet die Prisma-Migrationen auf die DB im Volume an.
+  # Das Laufzeit-Image enthält die Prisma-CLI nicht, deshalb ein kurzlebiger Container.
+  migrate:
+    image: node:24-alpine
+    profiles: ["tools"]
+    working_dir: /app
+    volumes:
+      - db:/app/prisma
+    command: >
+      sh -c "apk add -q --no-cache openssl &&
+             npx -y prisma@5.22.0 migrate deploy --schema prisma/schema.prisma &&
+             chown -R 1001:1001 /app/prisma"
+
+volumes:
+  db:
+  uploads:
+  ollama:

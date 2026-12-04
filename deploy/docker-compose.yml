@@ -1,0 +1,29 @@
+version: "3.8"
+services:
+  finanzassist:
+    build:
+      context: ./app
+      dockerfile: deploy/Dockerfile.vm
+    image: finanzassist:latest
+    container_name: finanzassist
+    restart: unless-stopped
+    env_file: ./app.env
+    environment:
+      - AUTH_TRUST_HOST=true
+      - NEXTAUTH_URL=${PUBLIC_URL}
+      - AUTH_URL=${PUBLIC_URL}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL}
+      - OLLAMA_MODEL=${OLLAMA_MODEL}
+      - OLLAMA_FALLBACK_URL=${OLLAMA_FALLBACK_URL}
+      - OLLAMA_FALLBACK_MODEL=${OLLAMA_FALLBACK_MODEL}
+      - API_SECRET=${API_SECRET}
+      - GEMINI_MODEL=${GEMINI_MODEL}
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - db:/app/prisma
+      - uploads:/app/public/uploads
+
+volumes:
+  db:
+  uploads:

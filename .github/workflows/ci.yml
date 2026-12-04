@@ -1,0 +1,97 @@
+# Prüft jeden Push und jeden Pull Request: Typen, Tests, Production-Build.
+# Zusätzlich: ESLint blockiert bei Fehlern, Browser-Prüfung (Anmeldung, Seiten, Upload, Export im Chromium)
+# und ein Secret-Scan über die gesamte Git-Historie.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      # Nur Platzhalter für den Build – keine echten Zugangsdaten
+      AUTH_SECRET: ci-only-not-a-real-secret-000000000000
+      GOOGLE_CLIENT_ID: ci
+      GOOGLE_CLIENT_SECRET: ci
+      DATABASE_URL: file:./ci.db
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Abhängigkeiten installieren (ohne Windows-Pakete)
+        run: |
+          npm pkg delete devDependencies.@img/sharp-win32-x64 devDependencies.lightningcss-win32-x64-msvc
+          npm install --no-audit --no-fund
+
+      - name: Prisma Client erzeugen
+        run: npx prisma generate
+
+      - name: Typen prüfen
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm test
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Production-Build
+        run: npm run build
+
+      # Browser-Prüfung: App starten (leere Datenbank, Demo-Login an, keine KI erreichbar)
+      # und Anmeldung, Seiten, Upload, Beleg-Aktion und Steuer-Export im echten Chromium prüfen.
+      - name: Browser installieren
+        run: npx playwright install --with-deps chromium
+
+      - name: Datenbank anlegen
+        run: npx prisma migrate deploy
+
+      - name: Testnutzer anlegen (Ziel für den Beleg-Eingang, kein Demo-Konto)
+        run: echo "INSERT INTO User (id, name, email, isDemo, createdAt, updatedAt) VALUES ('ci-user', 'CI-Test', 'ci@example.invalid', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);" | npx prisma db execute --stdin
+
+      - name: App starten
+        env:
+          DEMO_LOGIN_ENABLED: "true"
+          AUTH_TRUST_HOST: "true"
+          # Nur Platzhalter für die Prüfung – keine echten Geheimnisse
+          API_SECRET: ci-only-api-secret-000000000000
+          CRON_SECRET: ci-only-cron-secret-000000000000
+          OLLAMA_BASE_URL: http://127.0.0.1:9
+        run: |
+          nohup npx next start -p 3000 > app.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs -o /dev/null http://127.0.0.1:3000/ && break; sleep 1; done
+          curl -fs -o /dev/null http://127.0.0.1:3000/
+
+      - name: End-to-End-Prüfung
+        env:
+          BASE_URL: http://127.0.0.1:3000
+          API_SECRET: ci-only-api-secret-000000000000
+        run: npm run e2e
+
+      - name: App-Log bei Fehlern anzeigen
+        if: failure()
+        run: cat app.log || true

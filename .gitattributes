@@ -1,0 +1,5 @@
+# Einheitlich LF im Repo, damit Linux-Server (Docker-Build) und Windows/Mac gleich arbeiten
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

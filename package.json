@@ -1,0 +1,73 @@
+{
+  "name": "finanzassist",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "e2e": "node scripts/e2e.mjs",
+    "seed": "node prisma/seed.mjs"
+  },
+  "dependencies": {
+    "@auth/prisma-adapter": "^2.11.3",
+    "@google/generative-ai": "^0.24.1",
+    "@types/pdf-parse": "^1.1.5",
+    "@types/sharp": "^0.31.1",
+    "@types/uuid": "^10.0.0",
+    "archiver": "^7.0.1",
+    "date-fns": "^4.1.0",
+    "exceljs": "^4.4.0",
+    "heic-convert": "^2.1.0",
+    "html5-qrcode": "^2.3.8",
+    "lucide-react": "^0.563.0",
+    "next": "^16.4.5",
+    "next-auth": "^5.0.0-beta.32",
+    "pdf-parse": "^2.4.5",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "recharts": "^3.7.0",
+    "sharp": "^0.35.5",
+    "ts-node": "^10.9.2",
+    "uuid": "^13.0.0"
+  },
+  "devDependencies": {
+    "@img/sharp-win32-x64": "^0.35.5",
+    "@prisma/client": "^5.22.0",
+    "@tailwindcss/postcss": "^4",
+    "@types/archiver": "^7.0.0",
+    "@types/exceljs": "^0.5.3",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "^16.4.5",
+    "lightningcss-win32-x64-msvc": "^1.33.0",
+    "playwright": "^1.64.1",
+    "prisma": "^5.22.0",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "archiver-utils@5": {
+      "glob": "^14.0.3"
+    },
+    "exceljs": {
+      "uuid": "^11.1.1"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.4"
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "license": "AGPL-3.0-only",
+  "prisma": {
+    "seed": "node prisma/seed.mjs"
+  }
+}
